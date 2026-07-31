@@ -1,0 +1,40 @@
+---
+title: "/q-domain-modeling"
+description: "Build and sharpen the shared domain vocabulary"
+---
+
+`/q-domain-modeling` is the active discipline of building and maintaining a project's shared vocabulary. It's used internally by `/q-brainstorm` and [`/q-improve-codebase-architecture`](/skills/qogita-engineering/improve-codebase-architecture), and can be used directly when domain language needs to be established or refined.
+
+This is the **writing** half of domain modeling — challenging terms, proposing precise names, and recording decisions. Reading `CONTEXT.md` for vocabulary is a passive habit any skill can do; this skill is for when you are **changing the model**.
+
+## File structure
+
+Most repos use a single context at the root:
+
+```txt
+/
+├── CONTEXT.md          ← domain glossary (created lazily on first resolved term)
+└── docs/
+    └── adr/            ← architectural decisions (created lazily)
+```
+
+Multi-context repos use `CONTEXT-MAP.md` at the root pointing to per-context `CONTEXT.md` files.
+
+## What it does during a session
+
+- **Challenges terms** — when your language conflicts with the glossary, calls it out immediately.
+- **Sharpens fuzzy language** — proposes a precise canonical term when vague or overloaded words appear.
+- **Stress-tests with scenarios** — invents edge cases at domain boundaries to force precision.
+- **Cross-references with code** — surfaces contradictions between stated intent and actual code.
+- **Updates `CONTEXT.md` inline** — terms are written as they resolve, not batched at the end.
+- **Offers ADRs sparingly** — only when all three hold: hard to reverse, surprising without context, result of a real trade-off.
+
+## What `CONTEXT.md` is not
+
+`CONTEXT.md` is a glossary — domain language and boundaries only. It's not a spec, a scratch pad, or a repository for implementation decisions. General programming concepts (timeouts, error types, utility patterns) do not belong even if the project uses them heavily.
+
+## Pairs well with
+
+- [`/q-document-completed-work`](/skills/qogita-engineering/document-completed-work) — after ship, invokes this skill to write `CONTEXT.md` / ADRs from project and PRs.
+- `/q-brainstorm` — uses this skill for challenge and sharpen only; never writes `CONTEXT.md` / ADRs mid-brainstorm.
+- [`/q-improve-codebase-architecture`](/skills/qogita-engineering/improve-codebase-architecture) — new module names are added to `CONTEXT.md` as deepening decisions crystallise.

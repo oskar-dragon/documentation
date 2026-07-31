@@ -1,0 +1,43 @@
+---
+title: "/q-tdd"
+description: "Red-green loop, one behaviour at a time"
+---
+
+`/q-tdd` builds a feature or fixes a bug test-first, one behaviour at a time, driving the code out through a red → green loop.
+
+It writes tests in **vertical slices**: one failing test, then just enough code to pass it, then the next — each cycle informed by what the last one taught you. Batching all tests first ("horizontal slicing") checks the *shape* of imagined behaviour and goes numb to real changes. Tests target public interfaces only, so the implementation underneath can change without the tests moving.
+
+## When to use it
+
+Type `/q-tdd`, or the agent reaches for it when you ask for test-first / red-green work.
+
+Reach for it when there's a concrete behaviour to build and you want tests that survive a refactor. Inside the main delivery chain, prefer [`/q-implement`](/skills/qogita-engineering/implement) and mention TDD when you want this loop:
+
+```txt
+/q-implement <task URL> TDD
+/q-implement <Tech Project URL> TDD
+```
+
+If the behaviour isn't pinned down yet, settle it first with [`/write-project`](/skills/qogita-engineering/write-project) or [`/write-tasks`](/skills/qogita-engineering/write-tasks). When the work is really about the shape of the interface rather than the tests, use [`/q-codebase-design`](/skills/qogita-engineering/codebase-design); `/q-tdd` leans on that vocabulary when placing seams.
+
+## Seams and the loop
+
+A **seam** is the public boundary you test at. Agree seams with the human before any test is written — no test at an unconfirmed seam.
+
+The leading idea is the **red-green loop**: write one failing test (red), add just enough code to pass it (green), then repeat. The first cycle is a **tracer bullet** — one end-to-end path before building outward. Expected values come from an independent source of truth (spec literal, worked example) — never recomputed the way the code computes them (**tautological** tests tell you nothing).
+
+Refactoring belongs to `/q-code-review`, not while red.
+
+## Where it fits
+
+```txt
+foggy         → /wayfinder    → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+holdable idea → /q-brainstorm → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+```
+
+`/q-tdd` is the optional engine inside `/q-implement` when you opt in — or a standalone when you're building a concrete behaviour without a full Board task.
+
+## Pairs well with
+
+- [`/q-implement`](/skills/qogita-engineering/implement) — mention TDD to drive this loop on a Board task.
+- [`/q-codebase-design`](/skills/qogita-engineering/codebase-design) — deep-module seams worth testing at.

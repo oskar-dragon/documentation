@@ -1,0 +1,91 @@
+---
+title: "/write-tasks"
+description: "Break a plan into vertical-slice tasks on the Tech Board"
+---
+
+`/write-tasks` breaks a plan, a Tech Project, or the current conversation into independently grabbable tasks on the **Tech Board** in Notion.
+
+Every task is a **tracer bullet** — a thin vertical slice through the stack — with **blocking edges** so the frontier (tasks whose blockers are done) is clear. Prefer slices that fit a single fresh context window.
+
+**Source is flexible.** Pass a Tech Project URL, a plan / spec path, or rely on the conversation. **Publish still needs a Tech Project URL** (or one already established in the same session, e.g. right after `/write-project`) so every task has a Parent.
+
+Type `/write-tasks` — the agent won't reach for it on its own.
+
+## Vertical slices, not horizontal slices
+
+A horizontal breakdown looks like this:
+
+```txt
+1. Build the schema
+2. Build the API
+3. Build the UI
+4. Add tests
+```
+
+That creates handoff problems and partially finished work.
+
+A vertical slice cuts through the stack:
+
+```txt
+1. User can create the simplest version of the thing end-to-end
+2. User can edit one field end-to-end
+3. User can see the first validation error end-to-end
+```
+
+Each task includes schema, API, UI, and tests only as much as that slice needs. Before slicing, the skill looks for prefactoring — *make the change easy, then make the easy change* — and orders that work first.
+
+## The wide-refactor exception
+
+One shape breaks the tracer-bullet rule: a **wide refactor** — a single mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase. `/write-tasks` sequences those as **expand–contract** (expand beside the old form, migrate in green batches, then contract) instead of forcing a fake vertical slice.
+
+## Agent and human-in-the-loop
+
+The skill marks each slice as either:
+
+- **Agent** — can be implemented and merged without human interaction.
+- **Human in the loop** — needs a human checkpoint (design review, architectural decision, or similar).
+
+It prefers **Agent** slices where possible. Labels map to Notion's `Work Mode` property (the skill fetches allowed values from Notion).
+
+## Quiz before publish
+
+Before creating tasks, the agent proposes a numbered breakdown. For each slice it shows:
+
+- **Title** — short descriptive name.
+- **Type** — Human in the loop or Agent (Work Mode).
+- **Blocked by** — which other slices must complete first.
+- **What it delivers** — end-to-end behaviour this slice makes work.
+- **Project anchor** — which source section or deliverable this advances.
+
+You approve granularity, blocking edges, merges or splits, and Work Mode labels. Only then are tasks published — in dependency order so real task URLs can fill **Blocked by**. The skill does not modify the parent Tech Project.
+
+## Task body template
+
+```markdown
+## Parent
+<Tech Project Notion URL>
+
+## What to build
+<end-to-end behavior for this slice>
+
+## Acceptance criteria
+- [ ] …
+
+## Blocked by
+<blocking task URL or "None — can start immediately">
+```
+
+## How it fits the workflow
+
+```txt
+foggy         → /wayfinder    → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+holdable idea → /q-brainstorm → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+```
+
+Use `/write-tasks` once you have a plan or Tech Project to slice. Publish needs the Tech Project Parent. Engineers then work the frontier one task per fresh context via `/q-implement`.
+
+## Pairs well with
+
+- [`/write-project`](/skills/qogita-engineering/write-project) — source material for task generation.
+- [`/q-implement`](/skills/qogita-engineering/implement) — build each Board task, review, and commit.
+- [`/q-handoff`](/skills/qogita-engineering/handoff) — park out-of-scope work during task breakdown.

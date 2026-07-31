@@ -1,0 +1,57 @@
+---
+title: "/q-implement"
+description: "Build one task per session, with TDD opt-in"
+---
+
+`/q-implement` turns a settled Tech Board task into code — or, given a Tech Project or spec link, picks the **next available** Board task under it and builds that one. The parent project and task acceptance criteria already settled what to build; `/q-implement` executes that slice.
+
+The default loop is: resolve to one task → implement → keep typecheck and tests green the way the **application repo already practices** → `/q-code-review` → commit on the current branch.
+
+**TDD is opt-in.** Mention TDD (or pass it in the arguments) to drive [`/q-tdd`](/skills/qogita-engineering/tdd) at pre-agreed seams.
+
+## When to use it
+
+Type `/q-implement` — the agent won't reach for it on its own. Reach for it once Board tasks exist. If the work is still foggy, start with `/wayfinder`; if you have a holdable idea but no Tech Project yet, use `/q-brainstorm` → [`/write-project`](/skills/qogita-engineering/write-project) → [`/write-tasks`](/skills/qogita-engineering/write-tasks) first.
+
+Argument hint: *Provide a link to a task or spec. Mention TDD if you want the agent to do TDD.*
+
+```txt
+/q-implement <task URL>
+/q-implement <Tech Project URL>
+/q-implement <Tech Project URL> TDD
+```
+
+## Resolve: one task per session
+
+| You pass… | What happens |
+|-----------|--------------|
+| **Task URL** | That task is the work. |
+| **Tech Project / spec URL** | Pick the **next available** Board task: incomplete, and every `Blocked By` blocker is Done (or none). Earliest by dependency / publish order when several qualify. Name it once, then build **that task alone**. |
+| **Description only** | The single slice described in this turn. |
+
+A session ships one task. Close out (review + commit), then invoke `/q-implement` again for the next one.
+
+## What it drives
+
+1. **Resolve** to exactly one task.
+2. **Implement** that task's behavior.
+3. **Optional `/q-tdd`** — when you mentioned TDD.
+4. **Typecheck and tests** on the repo's usual cadence.
+5. **`/q-code-review`** against the fixed point (usually `main`).
+6. **Commit** on the current branch.
+
+Harness tips (`/goal`, Plan mode) still apply — see the implementation-with-ai reference.
+
+## Where it fits
+
+```txt
+foggy         → /wayfinder    → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+holdable idea → /q-brainstorm → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+```
+
+## Pairs well with
+
+- [`/write-tasks`](/skills/qogita-engineering/write-tasks) — produces the Board tasks `/q-implement` executes one at a time.
+- [`/q-tdd`](/skills/qogita-engineering/tdd) — red-green loop when you mention TDD.
+- [`/q-document-completed-work`](/skills/qogita-engineering/document-completed-work) — durable `CONTEXT.md` and ADRs after ship.
+- [`/q-handoff`](/skills/qogita-engineering/handoff) — park mid-slice work with task URLs, not pasted bodies.

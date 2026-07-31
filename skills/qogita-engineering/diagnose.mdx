@@ -1,0 +1,43 @@
+---
+title: "/q-diagnose"
+description: "Disciplined loop for hard bugs and performance regressions"
+---
+
+`/q-diagnose` runs a disciplined diagnosis loop for hard bugs and performance regressions — build a repro, minimise it, rank hypotheses, instrument, then fix with a regression test.
+
+It refuses to hypothesise before you have a **tight feedback loop** — one runnable command that already goes red on *this* bug. Reading code to build a theory before that command exists is the exact failure this skill prevents. No red-capable loop, no diagnosis.
+
+## When to use it
+
+Type `/q-diagnose`, or the agent reaches for it automatically when a task fits — it fires on "diagnose" / "debug this", or when you report something broken, throwing, failing, or slow.
+
+Reach for it on the hard ones: intermittent flakes, regressions between two known-good states, bugs that resist a first glance.
+
+## The tight loop is the skill
+
+Everything else — bisection, hypothesis-testing, instrumentation — is mechanical once you have the signal. Phase 1 spends disproportionate effort constructing a pass/fail command that drives the actual bug code path and asserts your exact symptom, then **tightening** it until it is fast, deterministic, and agent-runnable. A 30-second flaky loop is barely better than none; a 2-second deterministic one is a debugging superpower.
+
+Ways to build the loop (rough order): failing test, curl script, CLI diff, headless browser, replayed trace, throwaway harness, fuzz loop, `git bisect run`, differential run — and, only as a last resort, a human-in-the-loop template.
+
+For non-deterministic bugs the goal is not a clean repro but a **higher reproduction rate**: loop the trigger, parallelise, add stress until the flake is debuggable.
+
+## Phases after the loop
+
+1. **Reproduce and minimise** — confirm the reported symptom, then shrink until every remaining element is load-bearing.
+2. **Hypothesise** — 3–5 ranked, falsifiable hypotheses shown to you before any are tested.
+3. **Instrument** — one variable at a time; tag debug logs `[DEBUG-…]`; measure first for perf.
+4. **Fix and regression test** — only at a correct seam; if no seam exists, that itself is the finding.
+5. **Cleanup and post-mortem** — remove instrumentation; ask what would have prevented the bug.
+
+## It's working if
+
+- It builds and runs a repro command *before* theorising — and pastes the invocation and its red output.
+- The loop asserts the symptom you actually reported, not a nearby failure.
+- Hypotheses arrive as a ranked, falsifiable list shown to you before any are tested.
+- Debug instrumentation is tagged (`[DEBUG-…]`) and grepped away before it declares done.
+
+## Pairs well with
+
+- [`/q-improve-codebase-architecture`](/skills/qogita-engineering/improve-codebase-architecture) — post-mortem handoff when the real finding is "no good seam to lock the bug down".
+- [`/q-codebase-design`](/skills/qogita-engineering/codebase-design) — vocabulary for seams and depth when the architecture is the problem.
+- [`/q-handoff`](/skills/qogita-engineering/handoff) — park a long diagnosis for a fresh session without dragging the whole transcript.

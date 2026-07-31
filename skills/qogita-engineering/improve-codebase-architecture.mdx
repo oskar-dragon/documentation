@@ -1,0 +1,77 @@
+---
+title: "/q-improve-codebase-architecture"
+description: "Find deepening opportunities in an existing codebase"
+---
+
+`/q-improve-codebase-architecture` looks for places where the codebase is hard to understand, hard to test, or hard for agents to navigate.
+
+It does not start by proposing a rewrite. It looks for **deepening opportunities** — refactors that turn shallow modules into deep ones. Every candidate must pass the **deletion test**: would removing this module *concentrate* complexity behind a smaller interface, or just move it around? Only the "concentrates" cases earn a card.
+
+## The language it uses
+
+The skill is strict about architecture language:
+
+- **Module** — something with an interface and implementation.
+- **Interface** — everything a caller must know to use the module.
+- **Implementation** — the code inside.
+- **Depth** — how much leverage the interface gives you.
+- **Seam** — where behavior can change without editing in place.
+- **Adapter** — a concrete thing satisfying an interface at a seam.
+- **Locality** — keeping related change, bugs, and knowledge together.
+
+Vague architecture words create vague refactors. Full definitions and principles live in [`/q-codebase-design`](/skills/qogita-engineering/codebase-design).
+
+## When to use it
+
+Run it when friction shows up — after an agent run, a code review, or a planning session — or when a project is implemented and you want to **tidy up** before moving on.
+
+It also fits an open-ended pass over the codebase: check what could be deepened without a specific trigger, or investigate one area where you want ideas before you commit to a refactor.
+
+Good signs:
+
+- Understanding one concept requires bouncing through many files.
+- Tests only work by reaching into implementation details.
+- Helpers were extracted but did not make the system easier to change.
+- The agent keeps choosing the wrong place to edit.
+- The code works, but the workflow keeps producing avoidable mistakes.
+
+## How it works
+
+### 1. Scope, then explore (YAGNI)
+
+Deepening pays off by making *future* changes easier, so the skill puts extra weight on code that has recently changed.
+
+- If you name a direction — a module, subsystem, or pain point — it takes that and skips inference.
+- Otherwise it walks recent commits (`git log --oneline`) for hot spots and biases the scan there; if changes are scattered, it widens the net.
+
+It reads `CONTEXT.md` (or the relevant context from `CONTEXT-MAP.md`) and ADRs under `docs/adr/` before exploring, then walks the codebase for friction: shallow modules, missing locality, leaky seams, hard-to-test surfaces.
+
+### 2. Present an HTML report
+
+Output is a self-contained **HTML report** in the OS temp directory (`architecture-review-<timestamp>.html`) with before / after diagrams per candidate. Each card covers files involved, friction today, what would change, locality / leverage / testability benefits, a before / after diagram, and a `Strong` / `Worth exploring` / `Speculative` badge. It ends with a top recommendation.
+
+The skill does not propose interfaces yet — pick a candidate first. The agent opens the report and asks which candidate to explore.
+
+### 3. Grilling loop
+
+Once you pick a candidate, the skill drops into `/q-grilling`: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+
+Side effects happen inline as decisions crystallise (via [`/q-domain-modeling`](/skills/qogita-engineering/domain-modeling)):
+
+- New terms land in `CONTEXT.md`.
+- Load-bearing rejections may become ADRs so future reviews do not re-suggest the same refactor.
+
+Optional parallel interface-design sub-agents are available via [`/q-codebase-design`](/skills/qogita-engineering/codebase-design).
+
+## How it fits the workflow
+
+`/q-improve-codebase-architecture` sits outside the main delivery chain. Use it when architecture friction shows up during or after delivery work — including after [`/q-diagnose`](/skills/qogita-engineering/diagnose) finds that the real problem is a missing seam.
+
+When an agent finishes, don't only ask whether the code works. Ask why the agent made the mistakes it made. The answer might be weak instructions, vague tasks, missing domain language, or architecture that hides the right path. Fix the output, then improve the system that produced it.
+
+## Pairs well with
+
+- [`/q-codebase-design`](/skills/qogita-engineering/codebase-design) — vocabulary every candidate card is written in.
+- [`/q-domain-modeling`](/skills/qogita-engineering/domain-modeling) — keep `CONTEXT.md` and ADRs current as redesign settles.
+- [`/q-diagnose`](/skills/qogita-engineering/diagnose) — hard bugs often surface missing seams worth deepening.
+- [`/write-tasks`](/skills/qogita-engineering/write-tasks) — turn architecture improvements into thin Tech Board slices.

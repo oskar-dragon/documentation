@@ -1,0 +1,38 @@
+---
+title: "Qogita engineering skills"
+description: "Reference for the slash commands engineers invoke inside the Qogita engineering plugin"
+---
+
+The Qogita engineering plugin ships a set of slash commands (skills) engineers invoke from their coding harness. Each skill has a narrow job — shape a Tech Project, slice it into tasks, build one slice, review it, capture what shipped, and so on — and is designed to be reached for on its own rather than run as a big end-to-end script.
+
+This section is the catalog. Each page covers what a skill does, when to use it, how it fits with the others, and any gates the skill enforces before it will run.
+
+## The delivery chain
+
+Most work moves through one of two on-ramps, then joins the same build chain:
+
+```txt
+foggy         → /wayfinder    → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+holdable idea → /q-brainstorm → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+```
+
+- **Shape** the work with [`/write-project`](/skills/qogita-engineering/write-project) once the idea is holdable.
+- **Slice** it into vertical tasks with [`/write-tasks`](/skills/qogita-engineering/write-tasks).
+- **Build** one Board task per session with [`/q-implement`](/skills/qogita-engineering/implement) — opt into [`/q-tdd`](/skills/qogita-engineering/tdd) when you want a red-green loop.
+- **Capture** durable domain docs after ship with [`/q-document-completed-work`](/skills/qogita-engineering/document-completed-work).
+
+## Reach-for-anytime skills
+
+Some skills sit outside the chain and get pulled in when the shape of the work calls for them:
+
+- [`/q-research`](/skills/qogita-engineering/research) — delegated primary-source reading legwork.
+- [`/q-prototype`](/skills/qogita-engineering/prototype) — throwaway code to answer one design question.
+- [`/q-diagnose`](/skills/qogita-engineering/diagnose) — disciplined loop for hard bugs and performance regressions.
+- [`/q-domain-modeling`](/skills/qogita-engineering/domain-modeling) — build and sharpen the shared vocabulary.
+- [`/q-codebase-design`](/skills/qogita-engineering/codebase-design) — shared vocabulary for deep modules.
+- [`/q-improve-codebase-architecture`](/skills/qogita-engineering/improve-codebase-architecture) — find deepening opportunities.
+- [`/q-handoff`](/skills/qogita-engineering/handoff) — pass a slice of context to another session.
+
+## Authoring reference
+
+- [`/q-writing-for-agents`](/skills/qogita-engineering/writing-for-agents) — the single reference for writing agent-facing documents (skills, `AGENTS.md`, `CLAUDE.md`, and pointer docs).

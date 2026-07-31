@@ -1,0 +1,42 @@
+---
+title: "/q-codebase-design"
+description: "Shared vocabulary and principles for designing deep modules"
+---
+
+`/q-codebase-design` is a knowledge skill that loads a shared vocabulary and principles for designing **deep modules**. It's applied automatically by architecture-related skills — especially [`/q-improve-codebase-architecture`](/skills/qogita-engineering/improve-codebase-architecture) — and can be invoked directly when designing or restructuring a module's interface.
+
+A **deep module** puts useful behaviour behind a small, stable interface. A **shallow module** makes callers learn almost as much as the implementation knows.
+
+## The vocabulary
+
+Use these terms exactly — do not substitute "component", "service", "API", or "boundary".
+
+| Term | Definition |
+|------|------------|
+| **Module** | Anything with an interface and an implementation — function, class, package, or a tier-spanning slice. |
+| **Interface** | Everything a caller must know: type signature, invariants, ordering constraints, error modes, required configuration. |
+| **Depth** | Leverage at the interface — how much behaviour a caller can exercise per unit of interface they learn. |
+| **Seam** | (Michael Feathers) Where behaviour can change without editing in place; where a module's interface lives. |
+| **Adapter** | A concrete thing satisfying an interface at a seam. |
+| **Leverage** | What callers get from depth: more capability per unit of interface learned. |
+| **Locality** | What maintainers get from depth: change, bugs, and knowledge concentrate in one place. |
+
+## Principles
+
+- **Depth is a property of the interface, not the implementation.** A module can have internal seams private to its implementation without exposing them through its interface.
+- **The deletion test.** Imagine deleting the module. If complexity vanishes, it was a pass-through. If it reappears across N callers, it was earning its keep.
+- **The interface is the test surface.** Callers and tests cross the same seam. A test that reaches past the interface is a sign the module has the wrong shape.
+- **One adapter means a hypothetical seam; two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
+
+## Going deeper
+
+- **Deepening strategy and dependency categories** — how to classify dependencies (in-process, local-substitutable, remote-owned, true external) and the replace-don't-layer testing strategy.
+- **Parallel interface exploration** — spawn 3+ sub-agents to design radically different interfaces for the same candidate, then compare on depth, locality, and seam placement.
+
+Both live as references inside the skill.
+
+## Pairs well with
+
+- [`/q-improve-codebase-architecture`](/skills/qogita-engineering/improve-codebase-architecture) — uses this vocabulary for every candidate card and grilling loop.
+- [`/q-diagnose`](/skills/qogita-engineering/diagnose) — when a bug reveals a missing or shallow seam.
+- [`/q-domain-modeling`](/skills/qogita-engineering/domain-modeling) — parallel vocabulary skill for the problem domain rather than module structure.

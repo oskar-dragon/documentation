@@ -1,0 +1,59 @@
+---
+title: "/q-document-completed-work"
+description: "Turn a shipped Tech Project into durable domain docs"
+---
+
+`/q-document-completed-work` turns a **shipped** Tech Project into durable domain docs — `CONTEXT.md` and ADRs — by reconciling the project with its merged PRs, then invoking [`/q-domain-modeling`](/skills/qogita-engineering/domain-modeling). It does **not** update knowledge skills or `AGENTS.md`; use `/q-document` when you deliberately want that router.
+
+Primary caller: a **scheduled agent** on a weekly `--auto` run. Engineers use it when a project just landed and domain language needs catching up.
+
+## When to use it
+
+Type `/q-document-completed-work` — the agent won't reach for it on its own.
+
+Argument hint: *Tech Project URL, or `--auto`.*
+
+```txt
+/q-document-completed-work <Tech Project URL>
+/q-document-completed-work --auto
+```
+
+**Hard gate:** you must pass a Tech Project URL **or** `--auto` (or both — both means weekly `--auto`). With neither, the skill stops and asks — it never proceeds.
+
+Reach for it after implementation ships. During `/q-brainstorm`, domain language is challenged in conversation only; durable writes land here (or you reconvene if this step fails).
+
+## Modes
+
+| You pass… | What happens |
+|-----------|--------------|
+| **Tech Project URL** | Link mode: scan that project's Board tasks and PRs, reconcile drift (ask when unclear), update domain docs, summarise. |
+| **`--auto`** | Weekly mode: projects with tasks completed **this calendar week**; same pipeline **without interview**; commit, push, and open **one** PR in the app repo. |
+
+## What it drives
+
+1. **Hard gate** — project URL or `--auto`.
+2. **Resolve** the project set (one link, or "completed this week").
+3. **Gather evidence** — Tech Board tasks via **Project**; **GitHub Pull Requests** (primary) plus **Branch name**; read what merged.
+4. **Reconcile drift** — project vs PRs; ask in link mode unless PRs make truth obvious; `--auto` only writes unambiguous parts.
+5. **Pick the app repo** — infer from Notion **GitHub Pull Requests** first; **fail hard** if ambiguous.
+6. **`/q-domain-modeling` only** — write `CONTEXT.md` / ADRs.
+7. **Finish** — summarise (link), or commit + push + open one docs PR (`--auto`).
+
+## Local repos
+
+When you run it interactively and only one repo is mounted but the tasks / PRs implicate more, the skill reminds you to `add-dir` (or the equivalent in your harness) for every repo involved. Scheduled agents should already have the right workspaces.
+
+## Where it fits
+
+```txt
+foggy         → /wayfinder    → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+holdable idea → /q-brainstorm → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+```
+
+Brainstorm (and wayfinder grilling tickets) defer durable glossary and ADR writes to this step so mid-session docs stay honest. Run it after the work has shipped (merged PRs), not mid-implementation.
+
+## Pairs well with
+
+- [`/q-domain-modeling`](/skills/qogita-engineering/domain-modeling) — the only capture skill this invokes.
+- [`/q-implement`](/skills/qogita-engineering/implement) — ships the Board tasks whose PRs become evidence.
+- `/q-document` — separate router for intentional `AGENTS.md` and knowledge-skill capture (not used here).

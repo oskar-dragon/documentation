@@ -16,6 +16,40 @@
           "index",
           "quickstart"
         ]
+      },
+      {
+        "group": "Qogita engineering skills",
+        "pages": [
+          "skills/qogita-engineering/overview",
+          {
+            "group": "Delivery chain",
+            "pages": [
+              "skills/qogita-engineering/write-project",
+              "skills/qogita-engineering/write-tasks",
+              "skills/qogita-engineering/implement",
+              "skills/qogita-engineering/tdd",
+              "skills/qogita-engineering/document-completed-work"
+            ]
+          },
+          {
+            "group": "Reach-for-anytime",
+            "pages": [
+              "skills/qogita-engineering/research",
+              "skills/qogita-engineering/prototype",
+              "skills/qogita-engineering/diagnose",
+              "skills/qogita-engineering/domain-modeling",
+              "skills/qogita-engineering/codebase-design",
+              "skills/qogita-engineering/improve-codebase-architecture",
+              "skills/qogita-engineering/handoff"
+            ]
+          },
+          {
+            "group": "Authoring reference",
+            "pages": [
+              "skills/qogita-engineering/writing-for-agents"
+            ]
+          }
+        ]
       }
     ],
     "global": {

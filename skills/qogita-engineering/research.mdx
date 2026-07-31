@@ -1,0 +1,26 @@
+---
+title: "/q-research"
+description: "Delegated primary-source reading legwork"
+---
+
+`/q-research` answers a question by reading the sources that own the answer and leaving a cited Markdown file behind. It works only from **primary sources** — official docs, source code, specs, first-party APIs — never a secondary write-up of them, so what it saves is traceable back to something authoritative rather than a summary of a summary.
+
+## When to use it
+
+Type `/q-research`, or the agent reaches for it automatically when a task turns into reading legwork.
+
+Reach for it when the next step is *finding something out* — how an API behaves, what a spec actually says, whether a claim holds — and you'd rather not stall your own thread doing the reading. For sharpening a plan by interview instead of by reading, use `/q-grilling`; for exploring what to build with throwaway code, use [`/q-prototype`](/skills/qogita-engineering/prototype).
+
+## Delegated legwork
+
+The defining move is that the reading runs as a **background agent**. You keep working; it goes off, follows each claim back to its primary source, and drops a single cited Markdown file into the **repo** — matching whatever notes convention already exists, or somewhere sensible if there is none. Findings stay **repo-local by default** (not Notion, not a chat-only dump). Research is legwork you delegate, not thinking you outsource — you get back a document to react to, with its sources attached.
+
+## Where it fits
+
+A reach-for-it-anytime standalone that feeds the thinking skills: the file it produces is something to grill, brainstorm, or write a Tech Project against. It sits upstream of work like `/q-grilling`, `/q-brainstorm`, and [`/write-project`](/skills/qogita-engineering/write-project) rather than in the build chain.
+
+## Pairs well with
+
+- [`/q-prototype`](/skills/qogita-engineering/prototype) — when the question needs a runnable artifact, not a cited note.
+- [`/q-handoff`](/skills/qogita-engineering/handoff) — park research findings for a fresh shaping session.
+- [`/write-project`](/skills/qogita-engineering/write-project) — fold settled facts into the Tech Project.

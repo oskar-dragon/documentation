@@ -1,0 +1,39 @@
+---
+title: "/write-project"
+description: "Turn resolved context into a human-readable Tech Project"
+---
+
+`/write-project` synthesizes the current conversation and codebase into a **Tech Project** in Notion — no re-interview for spec content. It does confirm the module sketch and which modules get tests before drafting.
+
+## What the Tech Project includes
+
+- **Problem** — overview with supporting evidence.
+- **Solution** — living overview with sketches and designs.
+- **Estimated impact** — back-of-envelope with concrete factors.
+- **No-gos** — out of scope.
+- **Open questions** — genuinely unanswered questions you explicitly raised (no invented questions or answers; answered items belong in tasks).
+- **Data dependencies** — high-risk schema or semantic changes, otherwise `None`.
+- **Technical specification** — high-level contracts (modules / interfaces, schema, API / data); optional architecture / API spec; tech debt.
+- **Testing strategy** — good-test bar, modules under test, prior art.
+- **Release strategy** — flags, deploy ordering, sync needs.
+
+The skill is deliberately slim: it captures a **human-readable high-level spec**, not a step-by-step build plan. Delivery detail belongs in the tasks that follow.
+
+## Human review gate
+
+The draft lands in your **OS temp directory** first. You iterate on it until you're happy, then the agent publishes to Notion. If Product already filled the Problem or Solution section, the skill **appends** rather than overwriting.
+
+## When to use it
+
+Type `/write-project` — the agent won't reach for it on its own. Reach for it once the idea is holdable: after a wayfinder map clears, or after `/q-brainstorm` settles the language. If it's still fuzzy, do that shaping work first.
+
+```txt
+foggy         → /wayfinder    → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+holdable idea → /q-brainstorm → /write-project → /write-tasks → /q-implement → /q-code-review → /q-document-completed-work
+```
+
+## Pairs well with
+
+- [`/write-tasks`](/skills/qogita-engineering/write-tasks) — tracer-bullet tasks from the Tech Project.
+- [`/q-brainstorm`] — settle language before the spec.
+- [`/q-handoff`](/skills/qogita-engineering/handoff) — split a long shaping session.
