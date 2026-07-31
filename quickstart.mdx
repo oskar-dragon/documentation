@@ -1,47 +1,193 @@
 ---
 title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+description: "Install the Qogita engineering plugin from the marketplace and walk one task from idea to shipped docs."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+This guide takes you from zero to running the Qogita engineering workflow end-to-end. You'll install the plugin, wire up a repo, pick an on-ramp, and follow the same chain every project takes to ship.
 
 ## Prerequisites
 
 Before you begin, you must have:
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+- [Claude Code](https://code.claude.com) installed and signed in.
+- Access to the [`oskar-dragon/skills`](https://github.com/oskar-dragon/skills) marketplace (it is private).
+- A Qogita application repo you can commit to.
+- Access to the Qogita **Notion Tech Projects** and **Tech Board** databases (used by `/wayfinder`, `/write-project`, and `/write-tasks`).
 
-## Get started
+## Install the plugin
+
+The plugin ships from the `oskar-dragon/skills` marketplace under the name `qogita-engineering`.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Add the marketplace">
+    From inside Claude Code, register the marketplace once:
 
-    ```bash
-    npm install your-package
+    ```txt
+    /plugin marketplace add oskar-dragon/skills
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  <Step title="Install the plugin">
+    Install the `qogita-engineering` plugin from that marketplace:
 
-    ```bash
-    your-cli init
+    ```txt
+    /plugin install qogita-engineering@oskar-dragon
     ```
+
+    Claude Code loads every `qogita-engineering` skill and exposes its slash commands (`/wayfinder`, `/q-brainstorm`, `/write-project`, `/write-tasks`, `/q-implement`, `/q-code-review`, `/q-document-completed-work`, `/q-how-to`, and the standalone detours).
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+  <Step title="Seed the repo (once per repo)">
+    In each Qogita app repo, run the setup skill before your first flow:
 
-    ```bash
-    your-cli start
+    ```txt
+    /q-setup-engineering-workflow
     ```
+
+    It writes `docs/agents/issue-tracker.md` (including a **Wayfinding operations** section describing map Issue Type, children, Blocked By, and frontier queries) and `docs/agents/domain.md`, and adds an `## Agent skills` block to `AGENTS.md` or `CLAUDE.md`. Re-run only when delivery conventions change.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Pick an on-ramp
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+The plugin has two discovery on-ramps. Choose one based on how well you can already describe the change.
+
+| Situation | On-ramp |
+|-----------|---------|
+| **Foggy** — the effort is bigger than one session; you need research, prototypes, or linked decisions before productive grilling can even start. | [`/wayfinder`](#wayfinder) |
+| **Holdable idea** — you can already state the change in a paragraph; you need to sharpen it, not discover it. | [`/q-brainstorm`](#brainstorm) |
+
+Not sure? Type `/q-how-to` — it will name the on-ramp that fits.
+
+### `/wayfinder` — chart a decision map [#wayfinder]
+
+`/wayfinder` charts a **shared map** of decision tickets on the Notion Tech Board and resolves them one at a time until the way is clear.
+
+- The map is one Tech Board task with **Issue Type** `Wayfinder`.
+- Children are sibling Board tasks (`Research`, `Prototype`, `Grilling`, `Manual`, `Task`) listed on the map body and ordered with **Blocked By**.
+- Each ticket resolves a **decision** (a question to settle) — never a slice of a build.
+- A session resolves **at most one** non-research ticket, records the answer, marks it Done, and appends a one-line pointer to *Decisions so far*.
+
+```txt
+/wayfinder
+```
+
+When the map clears, hand off to `/write-project` directly. Only use `/q-brainstorm` afterwards if something is still fuzzy.
+
+### `/q-brainstorm` — align on a holdable idea [#brainstorm]
+
+`/q-brainstorm` runs **faster grilling** — frontier rounds of numbered questions with recommended answers — until you and the agent share the same picture of the change.
+
+- Challenges ubiquitous language in conversation (glossary conflicts, precise terms, edge scenarios).
+- **Never writes** `CONTEXT.md` or ADRs mid-session — durable domain docs are captured later by `/q-document-completed-work`.
+- Best on one bounded change at a time; split large epics before starting.
+
+Example opening prompt:
+
+```txt
+/q-brainstorm https://www.notion.so/qogita/Catalog-Download-Webhooks-2a8f...
+
+Product filled Problem and Solution on the Tech Project — fetch that first.
+Engineering still needs to resolve the backend contract before /write-project.
+
+Still open for this session:
+- Reject the download request at request time if no catalog_download.* subscriber?
+- Event suffix naming: catalog_download.completed / .failed vs alternatives
+- One delivery row per HTTP attempt vs one row per download with retries
+```
+
+## Walk the main flow
+
+Once the on-ramp is done, the chain is the same for every project.
+
+<Steps>
+  <Step title="Write the Tech Project">
+    `/write-project` synthesizes the current conversation and codebase into a Notion **Tech Project** — Problem, Solution, Estimated Impact, No-gos, Open Questions, Data Dependencies, Technical Specification, Testing Strategy, and Release Strategy.
+
+    ```txt
+    /write-project
+    ```
+
+    The draft lands in your OS temp directory. Iterate until happy, then the agent publishes. If Product already filled Problem or Solution, the skill appends.
+  </Step>
+  <Step title="Slice into tracer-bullet tasks">
+    `/write-tasks` breaks the plan into **vertical slices** — thin cuts through the stack — on the Tech Board, with Blocked By edges so the frontier is clear.
+
+    ```txt
+    /write-tasks <Tech Project URL>
+    ```
+
+    Before publishing, the skill shows a numbered breakdown with **Title**, **Work Mode** (Agent / Human in the Loop), **Blocked by**, **What it delivers**, and **Project anchor**. Approve granularity and blocking edges; then tasks are published in dependency order.
+
+    For a mechanical change with a wide blast radius (renaming a shared column, retyping a shared symbol), the skill sequences it as **expand–contract** instead of forcing a vertical slice.
+  </Step>
+  <Step title="Implement one task">
+    `/q-implement` picks up **one** Tech Board task and builds it. Pass a task URL, or pass a Tech Project URL and it picks the next available task under it.
+
+    ```txt
+    /q-implement <task URL>
+    /q-implement <Tech Project URL>
+    /q-implement <Tech Project URL> TDD
+    ```
+
+    The loop is: resolve to one task → implement → typecheck + tests → `/q-code-review` → commit on the current branch. TDD is **opt-in** — mention it (or pass it as an argument) to drive `/q-tdd` at pre-agreed seams.
+  </Step>
+  <Step title="Review the diff">
+    `/q-code-review` reviews a diff on two parallel axes — **Standards** (documented conventions) and **Spec** (issue and Tech Project acceptance criteria).
+
+    Local, in chat only:
+
+    ```txt
+    /qogita-engineering-workflow:code-review main
+    ```
+
+    In GitHub Actions with inline PR comments:
+
+    ```txt
+    /qogita-engineering-workflow:code-review 123 --pr-review
+    ```
+
+    Wire the reusable workflow at `qogita/claude-plugins/.github/workflows/qogita-code-review.yml` from your app repo. It needs `ANTHROPIC_API_KEY`, `NOTION_TOKEN`, and a `GIT_USER` / `GIT_TOKEN` pair that can read the private plugin marketplace.
+  </Step>
+  <Step title="Capture durable domain docs">
+    After the work ships, `/q-document-completed-work` reconciles the Tech Project with its merged PRs and updates `CONTEXT.md` and ADRs via `/q-domain-modeling`.
+
+    ```txt
+    /q-document-completed-work <Tech Project URL>
+    /q-document-completed-work --auto
+    ```
+
+    Pass a Tech Project URL for a single project, or `--auto` for the scheduled weekly run over projects with tasks completed this calendar week. The skill will not proceed without one of them.
+  </Step>
+</Steps>
+
+## The router: `/q-how-to` [#router]
+
+`/q-how-to` is the map over the plugin. It does no work — it just names the skill or flow for the situation you describe.
+
+Reach for it when:
+
+- You're unsure whether to open with `/wayfinder` or `/q-brainstorm`.
+- You need a detour (`/q-diagnose`, `/q-research`, `/q-prototype`, `/q-handoff`) and can't remember which one applies.
+- You want to confirm what comes next in the chain.
+
+```txt
+/q-how-to
+```
+
+You have to invoke it yourself — the agent will not reach for it on its own. Skip it if you already know the skill you need.
+
+## Context hygiene
+
+Keep discovery → `/write-project` → `/write-tasks` in **one unbroken context window** when you can, so grilling or map decisions and the Tech Project share the same thinking. Each `/q-implement` session then starts fresh from a single Board task.
+
+If the window approaches the smart zone before tasks exist, run `/q-handoff` to compact into a markdown file, then open a fresh session from it.
+
+## Where to go next
+
+- `/q-how-to` — the router when you're not sure what fits.
+- `/wayfinder` — the foggy on-ramp.
+- `/q-brainstorm` — the holdable-idea on-ramp.
+- `/q-implement` — build the next task on the frontier.
+
+<Tip>
+  The full reference for every skill lives in [`oskar-dragon/skills`](https://github.com/oskar-dragon/skills) under `docs/qogita-engineering/`. Open a PR there if a flow needs sharpening.
 </Tip>
